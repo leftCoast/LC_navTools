@@ -6,9 +6,11 @@
 
 #include <debug.h>
 
-//#define RADIUS_EARTH_KNOTS  3443.98		// Calculated this from www map.
-//#define RADIUS_EARTH_KNOTS  3440			// Saw this on google earth.
-#define RADIUS_EARTH_KNOTS  3443.92			// Google's unit calculator gives this.
+//#define RADIUS_EARTH_KNOTS  3443.98				// Calculated this from www map.
+//#define RADIUS_EARTH_KNOTS  3440					// Saw this on google earth.
+#define RADIUS_EARTH_KNOTS		3443.92				// Google's unit calculator gives this.
+#define KNOT_PER_FT				0.0001645788		// 
+#define FT_PER_KNOT				6076.1154855643	//
 
 gPosPack nullPos = { false,0,0,north,false,0,0,west };
 
@@ -24,6 +26,9 @@ double deg2rad(double angleDeg) { return angleDeg*M_PI/180.0; }
 
 double hav(double theta) { return ((1-cos(theta))/2.0); }		// Haversine function
 
+extern double feetToKn(double inFt) { return inFt * KNOT_PER_FT; }
+
+extern double knToFeet(double inKn) { return inKn * FT_PER_KNOT; }
 
 void showGPosPack(gPosPack* aGPP) {
 

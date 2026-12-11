@@ -52,7 +52,8 @@ extern bool			checkMin(double minutes);
 extern double		rad2deg(double angleRad);
 extern double		deg2rad(double angleDeg);
 
-
+extern double		feetToKn(double inFt);
+extern double		knToFeet(double inKn);
 
 
 // **********************************************

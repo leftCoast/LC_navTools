@@ -29,11 +29,22 @@ Logbook? Time, date, Fixes, how calculated, destination mark? COG calculation? W
 Fixes may need to have optional notes? If by bearings from known points. What points? What
 values? If dead reconning speed, delta time.. 
 
+Anchoring : If we are. Where and how much can we swing? Let user know she's in anchor mode.
+
 */
 #include <RTClib.h>
 #include <globalPos.h>		// Brings in global locations.
 #include <GPSReader.h>
 #include <handlers.h>
+
+enum anchorStat {
+
+	noAlarms,	// We're fine.
+	noGPSFix,	// GPS went down.
+	dragging,	// We're out of the radius!
+	invalid		// Some parameter is bogus.
+};
+
 
 class navigation {
 
@@ -58,12 +69,21 @@ virtual	~navigation(void);
 			void				setSpew(bool onOff);
 
 			void				setMark(globalPos* inPos);
+			bool				getMark(globalPos* aPos);
 			void				clearMark(void);
 			bool				haveMark(void);
 			unsigned long	getMarkMS(void);
 			float				getDistance(void);
 			float				getBearing(bool magnetic);
 
+			void				setAnchorWatch(globalPos* inMark,double radiusFt);
+			void				clearAnchorWatch(void);
+			bool				anchored(void);
+			anchorStat		getAnchorStatus(void);
+			double			getRadius(void);
+			double			distFromAnchor(void);
+			double			courseFromAnchor(void);
+			
 			barometerObj*	barometer;
 			waterSpeedObj*	knotMeter;
 			waterDepthObj*	depthSounder;
@@ -75,6 +95,11 @@ protected:
 			unsigned long	markMS;
 			runningAvg*		GPSSpeedSmooth;
 			float				avgGPSSpeed;
+			
+			globalPos		anchorLoc;
+			double			anchorRadius;	// In feet.
+			bool				anchorMode;		
+
 			
 };
 

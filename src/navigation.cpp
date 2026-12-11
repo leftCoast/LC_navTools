@@ -23,6 +23,7 @@ navigation::navigation(netObj* inNMEA2K) {
 	knotMeter 		= NULL;									//
 	depthSounder	= NULL;									//
 	haveNMEA2K = setupHandlers();							// Where else will we get speed, depth and barometer?
+	anchorMode = false;										// We start NOT anchored.
 }
 
 
@@ -193,14 +194,25 @@ void navigation::setSpew(bool onOff) { ourGPS->setSpew(onOff); }
 
 void navigation::setMark(globalPos* inPos) {
 
-	markMS = 0;								// Just in case..
-	if (inPos) {							// They gave us a non NULL address?
+	markMS = 0;							// Just in case..
+	if (inPos) {						// They gave us a non NULL address?
 		destMark.copyPos(inPos);	// Copy the current mark.
-		markMS = millis();				// Toss in our current millis value as local ID.
-		if (!markMS) {						// What's the odds it was actually a zero? million to one.
-			markMS = millis();			// No sweat, if it was we just read it again. Done.
-		}										//
-	}											//
+		markMS = millis();			// Toss in our current millis value as local ID.
+		if (!markMS) {					// What's the odds it was actually a zero? million to one.
+			markMS = millis();		// No sweat, if it was we just read it again. Done.
+		}									//
+	}										//
+}
+
+
+// Want a copy of where we're headed? Give us a position and we'll fill it out for you.
+bool navigation::getMark(globalPos* aPos) {
+
+	if (aPos && haveMark()) {
+		aPos->copyPos(&destMark);
+		return true;
+	}
+	return false;	
 }
 
 
@@ -246,3 +258,76 @@ float navigation::getBearing(bool magnetic) {
 	}
 	return NAN;
 }
+
+
+// Drop the hook, we're stopping here! Go into anchor mode.		
+void navigation::setAnchorWatch(globalPos* inMark,double radiusFt) {
+
+	if (inMark && radiusFt>0) {
+		anchorLoc.copyPos(inMark);
+		//Serial.println(anchorLoc.getLatStr());		// Formatted for humans.
+		//Serial.println(anchorLoc.getLonStr());
+		anchorRadius	= radiusFt;
+		anchorMode		= true;
+	}
+}
+
+
+// Weigh anchor, we're leaving now. Go into sailing mode.
+void navigation::clearAnchorWatch(void) { anchorMode = false; }
+
+
+// Are we in anchor mode?
+bool navigation::anchored(void) { return anchorMode; }
+
+
+// Returns the status of our current anchor situation.
+anchorStat navigation::getAnchorStatus(void) {
+		
+	if (anchored()) {
+		if (haveFix()) {
+			if (distFromAnchor()>anchorRadius) {
+				return dragging;
+			} else {
+				return noAlarms;
+			}
+		} else {
+			return noGPSFix;
+		}
+	}
+	return invalid;
+}
+	
+	
+// How far is the swing, in feet.		
+double navigation::getRadius(void) { return anchorRadius; }
+
+
+// Calc. the distance to the anchor in feet.	returns -1 on error.	
+double navigation::distFromAnchor(void) {
+
+	globalPos	currentPos;
+	
+	if (anchored() && haveFix()) {
+		currentPos = getFix();
+		return knToFeet(anchorLoc.distanceTo(&currentPos));
+	}
+	return -1;
+}
+		
+		
+// Calc. the course of our position FROM the anchor. True bearing. -1 on error.	
+double navigation::courseFromAnchor(void) {
+	
+	globalPos	currentPos;
+	
+	if (anchored() && haveFix()) {
+		currentPos = getFix();
+		return anchorLoc.trueBearingTo(&currentPos);
+	}
+	return -1;
+}
+
+
+
+
