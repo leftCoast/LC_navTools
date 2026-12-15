@@ -24,6 +24,7 @@ navigation::navigation(netObj* inNMEA2K) {
 	depthSounder	= NULL;									//
 	haveNMEA2K = setupHandlers();							// Where else will we get speed, depth and barometer?
 	anchorMode = false;										// We start NOT anchored.
+	ourChart = NULL;
 }
 
 
@@ -33,6 +34,7 @@ navigation::~navigation(void) {
 	if (knotMeter) delete(knotMeter);
 	if (depthSounder) delete(depthSounder);
 	if (GPSSpeedSmooth) delete(GPSSpeedSmooth);
+	if (ourChart) delete(ourChart);
 }
 
 
@@ -263,11 +265,15 @@ float navigation::getBearing(bool magnetic) {
 // Drop the hook, we're stopping here! Go into anchor mode.		
 void navigation::setAnchorWatch(globalPos* inMark,double radiusFt) {
 
+	point chartCenter;
+	
 	if (inMark && radiusFt>0) {
 		anchorLoc.copyPos(inMark);
-		//Serial.println(anchorLoc.getLatStr());		// Formatted for humans.
-		//Serial.println(anchorLoc.getLonStr());
 		anchorRadius	= radiusFt;
+		chartCenter.x = 160;
+		chartCenter.y = 180;
+		if (ourChart) delete(ourChart);
+		ourChart = new chart(&chartCenter,150,inMark,feetToKn(radiusFt));		// Set up the chart thing..
 		anchorMode		= true;
 	}
 }
@@ -275,6 +281,9 @@ void navigation::setAnchorWatch(globalPos* inMark,double radiusFt) {
 
 // Weigh anchor, we're leaving now. Go into sailing mode.
 void navigation::clearAnchorWatch(void) { anchorMode = false; }
+
+
+globalPos navigation::getAnchorPos(void) { return anchorLoc; }
 
 
 // Are we in anchor mode?
@@ -300,7 +309,7 @@ anchorStat navigation::getAnchorStatus(void) {
 	
 	
 // How far is the swing, in feet.		
-double navigation::getRadius(void) { return anchorRadius; }
+double navigation::getRadiusFt(void) { return anchorRadius; }
 
 
 // Calc. the distance to the anchor in feet.	returns -1 on error.	

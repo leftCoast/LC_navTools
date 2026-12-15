@@ -34,6 +34,7 @@ Anchoring : If we are. Where and how much can we swing? Let user know she's in a
 */
 #include <RTClib.h>
 #include <globalPos.h>		// Brings in global locations.
+#include <chartTools.h>
 #include <GPSReader.h>
 #include <handlers.h>
 
@@ -78,9 +79,10 @@ virtual	~navigation(void);
 
 			void				setAnchorWatch(globalPos* inMark,double radiusFt);
 			void				clearAnchorWatch(void);
+			globalPos		getAnchorPos(void);
 			bool				anchored(void);
 			anchorStat		getAnchorStatus(void);
-			double			getRadius(void);
+			double			getRadiusFt(void);
 			double			distFromAnchor(void);
 			double			courseFromAnchor(void);
 			
@@ -88,7 +90,7 @@ virtual	~navigation(void);
 			waterSpeedObj*	knotMeter;
 			waterDepthObj*	depthSounder;
 			
-protected:
+//protected:
 			bool				haveNMEA2K;
 			netObj*			ourNMEA2K;
 			globalPos		destMark;
@@ -99,7 +101,7 @@ protected:
 			globalPos		anchorLoc;
 			double			anchorRadius;	// In feet.
 			bool				anchorMode;		
-
+			chart*			ourChart;		// Set up the chart thing..
 			
 };
 
